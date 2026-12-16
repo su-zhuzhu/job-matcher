@@ -85,6 +85,14 @@ function bootstrap(): void {
     "scroll",
   ] as const;
   let sirenActivityCleanup: (() => void) | null = null;
+  let sirenMaxDurationTimer: number | null = null;
+
+  function clearSirenMaxDurationTimer(): void {
+    if (sirenMaxDurationTimer !== null) {
+      window.clearTimeout(sirenMaxDurationTimer);
+      sirenMaxDurationTimer = null;
+    }
+  }
 
   function clearSirenActivityWatch(): void {
     if (sirenActivityCleanup) {
@@ -95,12 +103,23 @@ function bootstrap(): void {
 
   function stopSiren(): void {
     clearSirenActivityWatch();
+    clearSirenMaxDurationTimer();
     chrome.runtime.sendMessage({ type: "SIREN_STOP" }).catch(() => undefined);
   }
 
-  function startSiren(): void {
+  function startSiren(maxDurationMs?: number): void {
     clearSirenActivityWatch();
-    chrome.runtime.sendMessage({ type: "SIREN_START" }).catch(() => undefined);
+    clearSirenMaxDurationTimer();
+    const boundedDuration =
+      typeof maxDurationMs === "number" && maxDurationMs > 0
+        ? maxDurationMs
+        : undefined;
+    chrome.runtime
+      .sendMessage({
+        type: "SIREN_START",
+        ...(boundedDuration ? { maxDurationMs: boundedDuration } : {}),
+      })
+      .catch(() => undefined);
 
     // 用户挂机时循环播放圣诞铃声；一旦用户在页面上有真实操作（移动鼠标、点击、键盘、滚动等），
     // 说明用户已注意到提醒，立即停止循环播放，避免在查看职位信息时被打扰。
@@ -119,6 +138,13 @@ function bootstrap(): void {
         document.removeEventListener(name, onUserActivity, { capture: true });
       }
     };
+    // 兜底：即使 offscreen 定时器受后台节流影响，内容脚本侧也保证不超过设定时长
+    if (boundedDuration) {
+      sirenMaxDurationTimer = window.setTimeout(() => {
+        sirenMaxDurationTimer = null;
+        stopSiren();
+      }, boundedDuration);
+    }
   }
 
   function isScanActive(state: ScanState): boolean {
@@ -156,6 +182,7 @@ function bootstrap(): void {
     );
     const thinkingEnabled = message.thinkingEnabled !== false;
     const keywords = normalizeKeywords(message.keywords);
+    stopSiren();
     const abort = new AbortController();
     currentAbort = abort;
 

@@ -40,7 +40,6 @@ const unsupportedView = el<HTMLElement>("unsupportedView");
 const unsupportedCurrent = el<HTMLParagraphElement>("unsupportedCurrent");
 const supportedView = el<HTMLDivElement>("supportedView");
 const siteName = el<HTMLSpanElement>("siteName");
-const siteDesc = el<HTMLDivElement>("siteDesc");
 const resumeStatusChip = el<HTMLSpanElement>("resumeStatus");
 const resumeDetail = el<HTMLDivElement>("resumeDetail");
 const errorBanner = el<HTMLDivElement>("errorBanner");
@@ -729,7 +728,6 @@ async function init(): Promise<void> {
   unsupportedView.classList.add("hidden");
   supportedView.classList.remove("hidden");
   siteName.textContent = currentSite.name;
-  siteDesc.textContent = currentSite.description;
 
   await refreshResume();
   await refreshScanState();

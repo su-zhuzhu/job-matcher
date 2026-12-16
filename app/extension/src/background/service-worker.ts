@@ -69,13 +69,16 @@ async function ensureOffscreenDocument(): Promise<void> {
   await offscreenCreating;
 }
 
-function startSiren(): Promise<void> {
+function startSiren(maxDurationMs?: number): Promise<void> {
   return enqueueSiren(async () => {
     await ensureOffscreenDocument();
     try {
       await chrome.runtime.sendMessage({
         target: "offscreen",
         type: "SIREN_PLAY",
+        ...(typeof maxDurationMs === "number" && maxDurationMs > 0
+          ? { maxDurationMs }
+          : {}),
       });
     } catch (err) {
       throw new Error(`提示音播放失败：${errorMessage(err)}`);
@@ -128,7 +131,7 @@ async function handleRequest(message: BackgroundRequest): Promise<unknown> {
     case "API_STOP_SCAN":
       return stopScan(message.sessionId, message.reason);
     case "SIREN_START":
-      await startSiren();
+      await startSiren(message.maxDurationMs);
       return null;
     case "SIREN_STOP":
       await stopSiren();

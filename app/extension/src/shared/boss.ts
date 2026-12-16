@@ -56,7 +56,6 @@ export type SupportedSiteId = "boss" | "zhaopin" | "liepin";
 export interface SupportedSiteInfo {
   id: SupportedSiteId;
   name: string;
-  description: string;
   exampleUrl: string;
 }
 
@@ -67,7 +66,6 @@ export function detectSupportedSite(
     return {
       id: "boss",
       name: "BOSS直聘",
-      description: "推荐页 / 搜索结果页 · 按求职意向与自定义关键词筛选",
       exampleUrl: "https://www.zhipin.com/web/geek/jobs",
     };
   }
@@ -75,7 +73,6 @@ export function detectSupportedSite(
     return {
       id: "zhaopin",
       name: "智联招聘",
-      description: "推荐页 / 搜索结果页 · 按求职意向与自定义关键词筛选",
       exampleUrl: "https://www.zhaopin.com/jobs/?pageMode=recommend",
     };
   }
@@ -83,7 +80,6 @@ export function detectSupportedSite(
     return {
       id: "liepin",
       name: "猎聘",
-      description: "职位页 / 搜索结果页 · 按求职期望与自定义关键词筛选",
       exampleUrl: "https://www.liepin.com/zhaopin/",
     };
   }

@@ -9,6 +9,8 @@ export const DEFAULT_CLICK_MAX_DELAY_SECONDS = 8;
 export const MIN_CLICK_DELAY_SECONDS = 0.5;
 export const MAX_CLICK_DELAY_SECONDS = 300;
 export const DEFAULT_THINKING_ENABLED = true;
+/** 一轮筛选任务完成后提示音最长播放时间（毫秒） */
+export const COMPLETION_SIREN_MAX_MS = 15_000;
 /** 自定义关键词最多配置数量（在求职意向分组之后依次搜索） */
 export const MAX_KEYWORDS = 5;
 

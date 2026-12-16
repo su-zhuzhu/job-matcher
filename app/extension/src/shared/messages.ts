@@ -24,7 +24,7 @@ export type BackgroundRequest =
     }
   | { type: "API_GENERATE_GREETING"; evaluationId: string }
   | { type: "API_STOP_SCAN"; sessionId: string; reason?: string }
-  | { type: "SIREN_START" }
+  | { type: "SIREN_START"; maxDurationMs?: number }
   | { type: "SIREN_STOP" };
 
 export type BackgroundResponse<T = unknown> =
@@ -53,7 +53,7 @@ export type ContentResponse =
 
 /** background -> offscreen */
 export type OffscreenRequest =
-  | { target: "offscreen"; type: "SIREN_PLAY" }
+  | { target: "offscreen"; type: "SIREN_PLAY"; maxDurationMs?: number }
   | { target: "offscreen"; type: "SIREN_STOP" };
 
 export async function bgRequest<T>(

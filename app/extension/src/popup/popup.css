@@ -2,9 +2,23 @@
   box-sizing: border-box;
 }
 
+/* 隐藏 popup 视口滚动条：文案变化导致内容超出高度时仍可滚动，但不出现突兀的滚动条 */
+html {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  display: none;
+}
+
 body {
   margin: 0;
   width: 360px;
+  overflow-x: hidden;
   background: #f1f5f9;
   color: #0f172a;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
@@ -108,12 +122,6 @@ body {
 .site-name {
   font-size: 15px;
   font-weight: 700;
-}
-
-.site-desc {
-  margin-top: 2px;
-  font-size: 12px;
-  color: #64748b;
 }
 
 .badge {

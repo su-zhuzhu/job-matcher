@@ -200,6 +200,14 @@ const DIALOG_CSS = `
   .panel-body {
     padding: 10px 12px 12px;
     overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .panel-body::-webkit-scrollbar {
+    width: 0;
+    height: 0;
+    display: none;
   }
   .section { margin-bottom: 10px; }
   .section:last-child { margin-bottom: 0; }

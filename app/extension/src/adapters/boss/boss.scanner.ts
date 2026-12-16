@@ -1,6 +1,6 @@
 import type { MatchDialogHandle, MatchDialogPayload } from "../../content/overlay";
 import { errorMessage } from "../../shared/boss";
-import { PACING } from "../../shared/constants";
+import { COMPLETION_SIREN_MAX_MS, PACING } from "../../shared/constants";
 import { normalizeKeywords } from "../../shared/keywords";
 import type {
   FeedbackRequest,
@@ -39,7 +39,7 @@ export interface BossScannerDeps {
     onFirstInteraction: (() => void) | undefined,
     requestGreeting: () => Promise<string>,
   ): MatchDialogHandle;
-  startSiren(): void;
+  startSiren(maxDurationMs?: number): void;
   stopSiren(): void;
   onStateChange(state: ScanState): void;
 }
@@ -437,6 +437,12 @@ export class BossScanner {
         message: `全部 ${targetSummary}筛选完成`,
         finishedAt: Date.now(),
       });
+      // 本轮筛选完成也鸣笛提醒，最多播放 15 秒（用户操作页面或开始新扫描会提前停止）
+      try {
+        this.deps.startSiren(COMPLETION_SIREN_MAX_MS);
+      } catch {
+        // 提示音失败不影响完成状态
+      }
     } catch (err) {
       try {
         this.deps.stopSiren();
@@ -464,10 +470,13 @@ export class BossScanner {
         });
       }
     } finally {
-      try {
-        this.deps.stopSiren();
-      } catch {
-        // 忽略
+      // 正常完成时保留完成提示音（由内容脚本/offscreen 在 15 秒内或用户操作时停止）
+      if (finalReason !== "completed") {
+        try {
+          this.deps.stopSiren();
+        } catch {
+          // 忽略
+        }
       }
       if (finalReason) {
         try {
