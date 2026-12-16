@@ -1,0 +1,17 @@
+{
+  "name": "job-matcher-extension",
+  "version": "0.1.0",
+  "private": true,
+  "description": "AI 求职助手浏览器扩展（BOSS直聘 推荐页自动筛选 + AI 匹配提醒）",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "npm run typecheck && vite build && vite build --config vite.content.config.ts",
+    "watch": "vite build --watch --config vite.config.ts"
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.0.290",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.7"
+  }
+}

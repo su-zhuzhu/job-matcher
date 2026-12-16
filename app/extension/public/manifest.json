@@ -1,0 +1,40 @@
+{
+  "manifest_version": 3,
+  "name": "AI 求职助手",
+  "version": "0.1.0",
+  "description": "AI 驱动的自动求职筛选助手：同步简历、在 BOSS直聘 / 智联招聘 / 猎聘 按求职意向与自定义关键词筛选职位，并由服务端 AI 判断匹配度。",
+  "permissions": ["storage", "activeTab", "scripting", "offscreen"],
+  "host_permissions": [
+    "https://www.zhipin.com/*",
+    "https://zhipin.com/*",
+    "https://www.zhaopin.com/*",
+    "https://zhaopin.com/*",
+    "https://www.liepin.com/*",
+    "https://liepin.com/*",
+    "http://127.0.0.1/*",
+    "http://localhost/*"
+  ],
+  "optional_host_permissions": ["http://*/*", "https://*/*"],
+  "action": {
+    "default_title": "AI 求职助手",
+    "default_popup": "popup.html"
+  },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.zhipin.com/*",
+        "https://zhipin.com/*",
+        "https://www.zhaopin.com/*",
+        "https://zhaopin.com/*",
+        "https://www.liepin.com/*",
+        "https://liepin.com/*"
+      ],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

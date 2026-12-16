@@ -1,0 +1,152 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// 简历主记录 + 版本：每次解析/同步生成一个新的 ResumeVersion，历史版本可追溯
+model Resume {
+  id               String          @id @default(cuid())
+  userId           String          @default("default")
+  originalFileName String
+  mimeType         String
+  fileSize         Int
+  rawText          String
+  status           String          @default("READY")
+  currentVersion   Int             @default(0)
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+  versions         ResumeVersion[]
+}
+
+model ResumeVersion {
+  id             String            @id @default(cuid())
+  resumeId       String
+  resume         Resume            @relation(fields: [resumeId], references: [id], onDelete: Cascade)
+  version        Int
+  structuredJson String
+  parserModel    String?
+  promptVersion  String            @default("resume-parser-v1")
+  createdAt      DateTime          @default(now())
+  evaluations    MatchEvaluation[]
+
+  @@unique([resumeId, version])
+}
+
+model JobPosting {
+  id           String            @id @default(cuid())
+  source       String
+  sourceJobId  String
+  url          String
+  title        String
+  company      String
+  salary       String?
+  city         String?
+  district     String?
+  experience   String?
+  education    String?
+  description  String
+  requirements String?
+  rawContent   String?
+  contentHash  String?
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+  evaluations  MatchEvaluation[]
+  scanItems    ScanItem[]
+
+  @@unique([source, sourceJobId])
+}
+
+model ScanSession {
+  id          String            @id @default(cuid())
+  userId      String            @default("default")
+  source      String            @default("boss")
+  status      String            @default("SCANNING")
+  stopReason  String?
+  startedAt   DateTime          @default(now())
+  finishedAt  DateTime?
+  items       ScanItem[]
+  evaluations MatchEvaluation[]
+}
+
+model ScanItem {
+  id           String      @id @default(cuid())
+  sessionId    String
+  session      ScanSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  jobPostingId String
+  jobPosting   JobPosting  @relation(fields: [jobPostingId], references: [id], onDelete: Cascade)
+  status       String      @default("EVALUATED")
+  evaluationId String?
+  createdAt    DateTime    @default(now())
+
+  @@unique([sessionId, jobPostingId])
+}
+
+model MatchEvaluation {
+  id                   String          @id @default(cuid())
+  sessionId            String
+  session              ScanSession     @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  jobPostingId         String
+  jobPosting           JobPosting      @relation(fields: [jobPostingId], references: [id], onDelete: Cascade)
+  resumeVersionId      String
+  resumeVersion        ResumeVersion   @relation(fields: [resumeVersionId], references: [id])
+  preferenceVersionId  String?
+  matchLevel           String
+  matchScore           Float
+  shouldNotify         Boolean
+  confidence           String?
+  summary              String
+  advantagesJson       String
+  concernsJson         String
+  careerTransitionJson String?
+  recommendation       String?
+  model                String?
+  promptVersion        String          @default("job-matcher-v1")
+  rawResponse          String?
+  // 满意反馈时生成的打招呼文本缓存（避免重复调用 LLM）
+  greetingText         String?
+  greetingModel        String?
+  greetingPromptVersion String?
+  greetingCreatedAt    DateTime?
+  createdAt            DateTime        @default(now())
+  feedback             MatchFeedback?
+
+  @@index([jobPostingId])
+  @@index([sessionId])
+}
+
+model MatchFeedback {
+  id                 String          @id @default(cuid())
+  evaluationId       String          @unique
+  evaluation         MatchEvaluation @relation(fields: [evaluationId], references: [id], onDelete: Cascade)
+  satisfied          Boolean
+  reasonsJson        String          @default("[]")
+  note               String?
+  preferenceStrength String?
+  // 不满意反馈的异步偏好学习状态：NONE（无需处理）/ PENDING / PROCESSING / DONE / FAILED
+  aiProcessStatus    String          @default("NONE")
+  aiAttempts         Int             @default(0)
+  aiError            String?
+  aiProcessedAt      DateTime?
+  learnedPreferenceVersion Int?
+  createdAt          DateTime        @default(now())
+  updatedAt          DateTime        @updatedAt
+}
+
+// AI 偏好学习结果，按版本存储；与简历基础数据、原始反馈分开保存
+model UserJobPreference {
+  id                  String   @id @default(cuid())
+  userId              String   @default("default")
+  version             Int
+  preferencesJson     String
+  summary             String?
+  sourceFeedbackCount Int      @default(0)
+  model               String?
+  promptVersion       String   @default("preference-learner-v1")
+  createdAt           DateTime @default(now())
+
+  @@unique([userId, version])
+}

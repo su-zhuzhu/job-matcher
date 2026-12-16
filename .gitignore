@@ -1,0 +1,33 @@
+# 依赖与构建产物
+node_modules/
+dist/
+*.tsbuildinfo
+.vite/
+.cache/
+
+# 环境变量与密钥（保留示例文件）
+.env
+.env.*
+!.env.example
+!**/.env.example
+
+# 本地 SQLite 数据库（保留目录占位文件）
+app/server/data/*
+!app/server/data/.gitkeep
+
+# 浏览器调试资料（包含登录 Cookie，绝不能提交）
+.edge-debug-profile/
+
+# 日志
+*.log
+logs/
+npm-debug.log*
+
+# CodeGraph 索引
+.codegraph/
+
+# 编辑器 / 系统文件
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

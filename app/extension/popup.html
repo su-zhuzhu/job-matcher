@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI 求职助手</title>
+  </head>
+  <body>
+    <div id="app">
+      <header class="header">
+        <div class="logo">求</div>
+        <div class="header-text">
+          <h1>AI 求职助手</h1>
+          <p class="subtitle">AI 驱动的职位筛选</p>
+        </div>
+      </header>
+
+      <!-- 不支持的页面 -->
+      <section id="unsupportedView" class="card unsupported hidden">
+        <div class="unsupported-title">当前页面不支持</div>
+        <p class="hint">目前支持以下页面：</p>
+        <p class="hint"><strong>BOSS直聘</strong></p>
+        <code class="url-sample">https://www.zhipin.com/web/geek/jobs</code>
+        <p class="hint"><strong>智联招聘</strong></p>
+        <code class="url-sample">https://www.zhaopin.com/jobs/?pageMode=recommend</code>
+        <p class="hint"><strong>猎聘</strong></p>
+        <code class="url-sample">https://www.liepin.com/zhaopin/</code>
+        <p id="unsupportedCurrent" class="hint"></p>
+      </section>
+
+      <!-- 支持的页面 -->
+      <div id="supportedView" class="hidden">
+        <section class="card site-card">
+          <div class="site-row">
+            <span class="site-name" id="siteName">BOSS直聘</span>
+            <span class="badge badge-ok">已支持</span>
+          </div>
+          <div class="site-desc" id="siteDesc">推荐页 / 搜索结果页 · 按求职意向与自定义关键词筛选</div>
+        </section>
+
+        <section class="card resume-card">
+          <div class="row">
+            <span class="label">简历数据</span>
+            <span id="resumeStatus" class="status-chip">检测中…</span>
+          </div>
+          <div id="resumeDetail" class="hint">正在检查服务端简历解析状态…</div>
+        </section>
+
+        <div id="errorBanner" class="banner error hidden"></div>
+        <div id="noticeBanner" class="banner ok hidden"></div>
+
+        <section id="actionsCard" class="actions">
+          <button id="syncResumeBtn" class="btn secondary" type="button">同步简历数据</button>
+          <button id="startScanBtn" class="btn primary" type="button">开始筛选职位</button>
+          <input
+            id="resumeFileInput"
+            type="file"
+            accept=".pdf,.docx,.txt,.json,application/pdf,application/json,text/plain"
+            hidden
+          />
+          <p id="startHint" class="hint center"></p>
+        </section>
+
+        <section id="scanCard" class="card scan-card hidden">
+          <div class="row">
+            <span class="label">筛选进度</span>
+            <span id="scanStatusChip" class="status-chip">扫描中</span>
+          </div>
+          <div id="scanMessage" class="scan-message"></div>
+          <div id="scanGroup" class="scan-line"></div>
+          <div id="scanJob" class="scan-line muted"></div>
+          <div class="stats">
+            <div class="stat">
+              <span id="statProcessed">0</span>
+              <small>已评估</small>
+            </div>
+            <div class="stat">
+              <span id="statSkipped">0</span>
+              <small>已跳过</small>
+            </div>
+            <div class="stat">
+              <span id="statMatched">0</span>
+              <small>高匹配</small>
+            </div>
+          </div>
+          <button id="stopScanBtn" class="btn danger" type="button">停止筛选</button>
+        </section>
+
+        <details id="settingsDetails" class="settings">
+          <summary>设置</summary>
+          <div class="settings-body">
+            <label class="field">
+              <span>服务端地址</span>
+              <input id="apiBaseUrlInput" type="url" placeholder="http://127.0.0.1:3000" />
+            </label>
+            <label class="field">
+              <span>每个分组扫描页数（1-10）</span>
+              <input id="pagesPerGroupInput" type="number" min="1" max="10" step="1" />
+            </label>
+            <label class="field">
+              <span>最小点击间隔（秒，0.5-300）</span>
+              <input id="clickMinSecondsInput" type="number" min="0.5" max="300" step="0.5" />
+            </label>
+            <label class="field">
+              <span>最大点击间隔（秒，0.5-300）</span>
+              <input id="clickMaxSecondsInput" type="number" min="0.5" max="300" step="0.5" />
+            </label>
+            <label class="field field-checkbox">
+              <input id="thinkingEnabledInput" type="checkbox" />
+              <span>启用 Thinking 模式（AI 匹配职位时）</span>
+            </label>
+            <label class="field">
+              <span>自定义关键词（最多 5 个，扫描完求职意向后依次搜索；每行一个或用逗号分隔）</span>
+              <textarea
+                id="keywordsInput"
+                rows="3"
+                placeholder="例如：远程&#10;AI 应用开发"
+              ></textarea>
+            </label>
+            <div class="settings-actions">
+              <button id="saveSettingsBtn" class="btn small" type="button">保存设置</button>
+              <span id="settingsMsg" class="hint"></span>
+            </div>
+          </div>
+        </details>
+      </div>
+    </div>
+    <script type="module" src="/src/popup/main.ts"></script>
+  </body>
+</html>
