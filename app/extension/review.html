@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>复核被过滤的职位 - AI 求职助手</title>
+  </head>
+  <body>
+    <div id="app">
+      <header class="page-header">
+        <div class="header-left">
+          <div class="logo">求</div>
+          <div class="header-text">
+            <h1>复核被过滤的职位</h1>
+            <p class="subtitle">AI 自动过滤（MEDIUM / LOW）的职位，按最新时间倒序，同级 MEDIUM 优先于 LOW</p>
+          </div>
+        </div>
+        <div id="progress" class="progress"></div>
+      </header>
+
+      <div id="loading" class="card state">正在加载被过滤的职位…</div>
+      <div id="errorBanner" class="banner error hidden"></div>
+      <div id="emptyState" class="card state hidden">没有被过滤的职位需要复核</div>
+
+      <div id="content" class="content hidden">
+        <div class="review-columns">
+          <section class="card job-card">
+            <div class="job-head">
+              <h2 id="jobTitle" class="job-title"></h2>
+              <span id="matchLevel" class="match-badge"></span>
+            </div>
+            <div id="jobCompany" class="job-company"></div>
+            <div class="meta">
+              <span id="jobSalary" class="meta-chip"></span>
+              <span id="jobLocation" class="meta-chip"></span>
+              <span id="jobExperience" class="meta-chip"></span>
+              <span id="jobEducation" class="meta-chip"></span>
+            </div>
+            <div class="jd-block">
+              <h3>职位描述（JD）</h3>
+              <div id="jobJd" class="jd-content"></div>
+            </div>
+          </section>
+
+          <section class="card analysis-card">
+            <div class="analysis-head">
+              <span class="analysis-title">AI 匹配分析</span>
+              <span id="matchScore" class="match-score"></span>
+            </div>
+            <div class="field">
+              <h3>AI 总结</h3>
+              <p id="summary" class="text"></p>
+            </div>
+            <div class="field">
+              <h3>潜在顾虑</h3>
+              <div id="concerns" class="list"></div>
+            </div>
+          </section>
+        </div>
+
+        <div id="savedMsg" class="banner ok hidden">
+          已保存为满意反馈，该职位不再出现在待复核列表
+        </div>
+        <div id="actionError" class="banner error hidden"></div>
+      </div>
+
+      <div id="actions" class="actions hidden">
+        <button id="acceptBtn" class="btn primary" type="button">不应该被过滤</button>
+        <button id="openBtn" class="btn secondary" type="button">打开网站链接</button>
+        <button id="nextBtn" class="btn secondary" type="button">下一个</button>
+      </div>
+    </div>
+    <script type="module" src="/src/review/main.ts"></script>
+  </body>
+</html>

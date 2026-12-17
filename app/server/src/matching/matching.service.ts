@@ -34,6 +34,16 @@ export interface MatchResponse {
   concerns?: MatchResult["concerns"];
   careerTransition?: MatchResult["careerTransition"];
   recommendation?: string;
+  /** 本次匹配实际消耗的 token（含重试），用于扩展端累计展示 */
+  usage?: {
+    inputTokens: number;
+    outputTokens: number;
+    totalTokens: number;
+    cacheHitInputTokens: number;
+    cacheMissInputTokens: number;
+  };
+  /** 本次匹配预估费用（人民币元，按峰谷价与缓存命中/未命中计算） */
+  estimatedCost?: number;
 }
 
 @Injectable()
@@ -223,6 +233,8 @@ export class MatchingService {
       concerns: result.concerns,
       careerTransition: result.careerTransition,
       recommendation: result.recommendation,
+      usage: llmResult.usage,
+      estimatedCost: llmResult.estimatedCost ?? undefined,
     };
   }
 }

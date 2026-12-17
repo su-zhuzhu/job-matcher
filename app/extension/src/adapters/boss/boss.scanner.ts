@@ -44,6 +44,12 @@ export interface BossScannerDeps {
   onStateChange(state: ScanState): void;
 }
 
+function toNonNegativeNumber(value: unknown): number {
+  return typeof value === "number" && Number.isFinite(value) && value > 0
+    ? value
+    : 0;
+}
+
 function normalizeProcessedIds(ids: string[]): Set<string> {
   const set = new Set<string>();
   for (const id of ids) {
@@ -253,7 +259,11 @@ export class BossScanner {
         continue;
       }
 
-      this.update({ processedCount: this.state.processedCount + 1 });
+      this.update({
+        processedCount: this.state.processedCount + 1,
+        totalTokens: this.state.totalTokens + toNonNegativeNumber(match.usage?.totalTokens),
+        estimatedCost: this.state.estimatedCost + toNonNegativeNumber(match.estimatedCost),
+      });
 
       if (match.shouldNotify) {
         if (!match.evaluationId) {
@@ -468,10 +478,16 @@ export class BossScanner {
           message: `扫描出错：${msg}`,
           finishedAt: Date.now(),
         });
+        // 出错时同样鸣笛提醒，最多播放 15 秒（与完成时策略一致）
+        try {
+          this.deps.startSiren(COMPLETION_SIREN_MAX_MS);
+        } catch {
+          // 提示音失败不影响错误状态
+        }
       }
     } finally {
-      // 正常完成时保留完成提示音（由内容脚本/offscreen 在 15 秒内或用户操作时停止）
-      if (finalReason !== "completed") {
+      // 正常完成或出错时保留提示音（由内容脚本/offscreen 在 15 秒内或用户操作时停止）
+      if (finalReason !== "completed" && finalReason !== "error") {
         try {
           this.deps.stopSiren();
         } catch {

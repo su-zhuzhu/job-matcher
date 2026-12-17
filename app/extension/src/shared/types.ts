@@ -66,6 +66,14 @@ export interface MatchResponse {
   concerns?: Array<MatchConcern | string>;
   careerTransition?: CareerTransition;
   recommendation?: string;
+  /** 本次匹配实际消耗的 token（服务端返回） */
+  usage?: {
+    inputTokens?: number;
+    outputTokens?: number;
+    totalTokens?: number;
+  };
+  /** 本次匹配预估费用（人民币元，服务端返回） */
+  estimatedCost?: number;
 }
 
 export interface FeedbackRequest {
@@ -73,6 +81,37 @@ export interface FeedbackRequest {
   reasons: string[];
   note?: string;
   preferenceStrength?: "hard" | "soft";
+}
+
+export interface FilteredEvaluationJob {
+  id: string;
+  source: string;
+  sourceJobId: string;
+  url: string;
+  title: string;
+  company: string;
+  salary?: string | null;
+  city?: string | null;
+  district?: string | null;
+  experience?: string | null;
+  education?: string | null;
+  description?: string | null;
+  requirements?: string | null;
+}
+
+/** 被 AI 自动过滤（MEDIUM / LOW）且尚未复核的职位评估记录 */
+export interface FilteredEvaluationItem {
+  evaluationId: string;
+  matchLevel: string;
+  matchScore: number;
+  summary: string;
+  concerns?: Array<MatchConcern | string>;
+  createdAt?: string;
+  job: FilteredEvaluationJob;
+}
+
+export interface FilteredEvaluationListResponse {
+  items: FilteredEvaluationItem[];
 }
 
 export interface FeedbackResponse {
@@ -125,6 +164,10 @@ export interface ScanState {
   processedCount: number;
   skippedCount: number;
   matchedCount: number;
+  /** 本次筛选累计消耗的 token 总数 */
+  totalTokens: number;
+  /** 本次筛选预估累计费用（人民币元） */
+  estimatedCost: number;
   message: string;
   error: string;
   startedAt?: number;
@@ -146,6 +189,8 @@ export function createIdleScanState(): ScanState {
     processedCount: 0,
     skippedCount: 0,
     matchedCount: 0,
+    totalTokens: 0,
+    estimatedCost: 0,
     message: "",
     error: "",
   };

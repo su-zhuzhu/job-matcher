@@ -1,11 +1,14 @@
-import type { OffscreenRequest } from "../shared/messages";
+import type { OffscreenRequest, SirenSound } from "../shared/messages";
 
 /**
- * Offscreen document：仅负责循环播放圣诞铃声（打包在 public/sounds/sound1.mp3）。
- * 高匹配提醒：由内容脚本在检测到用户活动（鼠标移动、点击、按键、滚动等）或提交反馈后停止。
- * 任务完成提醒：可携带 maxDurationMs（当前为 15 秒），到时间自动停止，避免长时间播放。
+ * Offscreen document：负责循环播放提示音。
+ * - alert（默认）：高匹配提醒，sound1.mp3；由内容脚本在检测到用户活动或提交反馈后停止。
+ * - complete：任务完成/出错提醒，xm4221.mp3；携带 maxDurationMs（当前为 15 秒），到时间自动停止。
  */
-const SOUND_PATH = "sounds/sound1.mp3";
+const SOUND_PATHS: Record<SirenSound, string> = {
+  alert: "sounds/sound1.mp3",
+  complete: "sounds/xm4221.mp3",
+};
 
 let audio: HTMLAudioElement | null = null;
 let autoStopTimer: number | null = null;
@@ -31,10 +34,10 @@ function stopSiren(): void {
   audio = null;
 }
 
-function playSiren(maxDurationMs?: number): void {
+function playSiren(maxDurationMs?: number, sound: SirenSound = "alert"): void {
   stopSiren();
   try {
-    const el = new Audio(chrome.runtime.getURL(SOUND_PATH));
+    const el = new Audio(chrome.runtime.getURL(SOUND_PATHS[sound] || SOUND_PATHS.alert));
     el.loop = true;
     el.preload = "auto";
     el.volume = 0.85;
@@ -59,7 +62,7 @@ chrome.runtime.onMessage.addListener(
       return;
     }
     if (message.type === "SIREN_PLAY") {
-      playSiren(message.maxDurationMs);
+      playSiren(message.maxDurationMs, message.sound);
       sendResponse({ ok: true });
     } else if (message.type === "SIREN_STOP") {
       stopSiren();

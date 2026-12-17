@@ -51,6 +51,7 @@
         <section id="actionsCard" class="actions">
           <button id="syncResumeBtn" class="btn secondary" type="button">同步简历数据</button>
           <button id="startScanBtn" class="btn primary" type="button">开始筛选职位</button>
+          <button id="reviewFilteredBtn" class="btn secondary" type="button">复核被过滤的职位</button>
           <input
             id="resumeFileInput"
             type="file"
@@ -80,6 +81,16 @@
             <div class="stat">
               <span id="statMatched">0</span>
               <small>高匹配</small>
+            </div>
+          </div>
+          <div class="stats stats-two">
+            <div class="stat">
+              <span id="statTotalTokens">0k</span>
+              <small>累计TOKEN</small>
+            </div>
+            <div class="stat">
+              <span id="statEstimatedCost">¥0.0000</span>
+              <small>预估累计费用</small>
             </div>
           </div>
           <button id="stopScanBtn" class="btn danger" type="button">停止筛选</button>

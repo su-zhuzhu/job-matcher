@@ -28,10 +28,10 @@ body {
 }
 
 #app {
-  padding: 14px;
+  padding: 12px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
 }
 
 .hidden {
@@ -74,7 +74,12 @@ body {
   background: #ffffff;
   border: 1px solid #e2e8f0;
   border-radius: 12px;
-  padding: 12px;
+  padding: 10px;
+}
+
+/* 筛选进行中/结束后隐藏站点卡片，给扫描卡片留出更多高度，避免 popup 出现滚动 */
+#supportedView.scan-mode .site-card {
+  display: none;
 }
 
 .unsupported {
@@ -203,14 +208,14 @@ body {
 .actions {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
 }
 
 .btn {
   width: 100%;
   border: none;
   border-radius: 10px;
-  padding: 11px 14px;
+  padding: 9px 12px;
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
@@ -263,17 +268,19 @@ body {
 .scan-card {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
 }
 
 .scan-message {
   font-size: 13px;
+  line-height: 1.4;
   color: #1e293b;
   word-break: break-word;
 }
 
 .scan-line {
   font-size: 12px;
+  line-height: 1.4;
   color: #334155;
   word-break: break-word;
 }
@@ -289,20 +296,24 @@ body {
 .stats {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 6px;
+  gap: 5px;
+}
+
+.stats.stats-two {
+  grid-template-columns: repeat(2, 1fr);
 }
 
 .stat {
   background: #f8fafc;
   border: 1px solid #e2e8f0;
   border-radius: 8px;
-  padding: 6px 4px;
+  padding: 5px 4px;
   text-align: center;
 }
 
 .stat span {
   display: block;
-  font-size: 17px;
+  font-size: 16px;
   font-weight: 700;
   color: #1e293b;
   line-height: 1.2;
@@ -312,14 +323,14 @@ body {
   display: block;
   font-size: 11px;
   color: #64748b;
-  margin-top: 1px;
+  margin-top: 0;
 }
 
 .settings {
   background: #ffffff;
   border: 1px solid #e2e8f0;
   border-radius: 12px;
-  padding: 8px 12px;
+  padding: 6px 10px;
 }
 
 .settings summary {
@@ -401,3 +412,4 @@ body {
 .settings-actions .hint {
   margin: 0;
 }
+

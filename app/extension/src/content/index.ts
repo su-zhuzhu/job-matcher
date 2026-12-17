@@ -118,6 +118,8 @@ function bootstrap(): void {
       .sendMessage({
         type: "SIREN_START",
         ...(boundedDuration ? { maxDurationMs: boundedDuration } : {}),
+        // 带时限的是任务完成/出错提醒，使用 xm4221.mp3；高匹配提醒仍使用 sound1.mp3
+        sound: boundedDuration ? "complete" : "alert",
       })
       .catch(() => undefined);
 

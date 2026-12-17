@@ -1,11 +1,17 @@
 import { errorMessage } from "../shared/boss";
-import type { BackgroundRequest, BackgroundResponse } from "../shared/messages";
+import type {
+  BackgroundRequest,
+  BackgroundResponse,
+  SirenSound,
+} from "../shared/messages";
 import {
   ApiError,
   checkJobs,
   createScanSession,
   generateGreeting,
+  getFilteredEvaluations,
   getResumeCurrent,
+  markEvaluationReviewed,
   matchJob,
   stopScan,
   submitFeedback,
@@ -69,7 +75,7 @@ async function ensureOffscreenDocument(): Promise<void> {
   await offscreenCreating;
 }
 
-function startSiren(maxDurationMs?: number): Promise<void> {
+function startSiren(maxDurationMs?: number, sound?: SirenSound): Promise<void> {
   return enqueueSiren(async () => {
     await ensureOffscreenDocument();
     try {
@@ -79,6 +85,7 @@ function startSiren(maxDurationMs?: number): Promise<void> {
         ...(typeof maxDurationMs === "number" && maxDurationMs > 0
           ? { maxDurationMs }
           : {}),
+        ...(sound ? { sound } : {}),
       });
     } catch (err) {
       throw new Error(`提示音播放失败：${errorMessage(err)}`);
@@ -128,10 +135,14 @@ async function handleRequest(message: BackgroundRequest): Promise<unknown> {
       return submitFeedback(message.evaluationId, message.feedback);
     case "API_GENERATE_GREETING":
       return generateGreeting(message.evaluationId);
+    case "API_GET_FILTERED_EVALUATIONS":
+      return getFilteredEvaluations();
+    case "API_MARK_EVALUATION_REVIEWED":
+      return markEvaluationReviewed(message.evaluationId);
     case "API_STOP_SCAN":
       return stopScan(message.sessionId, message.reason);
     case "SIREN_START":
-      await startSiren(message.maxDurationMs);
+      await startSiren(message.maxDurationMs, message.sound);
       return null;
     case "SIREN_STOP":
       await stopSiren();

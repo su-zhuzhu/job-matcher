@@ -4,6 +4,8 @@ import type {
   CreateScanSessionResponse,
   FeedbackRequest,
   FeedbackResponse,
+  FilteredEvaluationItem,
+  FilteredEvaluationListResponse,
   GreetingResponse,
   MatchResponse,
   ParseResumeResponse,
@@ -224,6 +226,29 @@ export async function generateGreeting(evaluationId: string): Promise<GreetingRe
     throw new ApiError("服务端打招呼文本接口返回格式不正确");
   }
   return data;
+}
+
+export async function getFilteredEvaluations(): Promise<FilteredEvaluationListResponse> {
+  const data = await request<{ items?: unknown }>("/api/review/filtered", {
+    timeoutMs: 30000,
+  });
+  const items = Array.isArray(data?.items)
+    ? (data.items as FilteredEvaluationItem[]).filter(
+        (item) => item && typeof item === "object" && typeof item.evaluationId === "string",
+      )
+    : [];
+  return { items };
+}
+
+export async function markEvaluationReviewed(evaluationId: string): Promise<unknown> {
+  return request<unknown>(
+    `/api/review/${encodeURIComponent(evaluationId)}/reviewed`,
+    {
+      method: "POST",
+      json: {},
+      timeoutMs: 15000,
+    },
+  );
 }
 
 export async function stopScan(sessionId: string, reason?: string): Promise<unknown> {

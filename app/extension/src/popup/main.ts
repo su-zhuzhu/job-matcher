@@ -46,6 +46,7 @@ const errorBanner = el<HTMLDivElement>("errorBanner");
 const noticeBanner = el<HTMLDivElement>("noticeBanner");
 const syncResumeBtn = el<HTMLButtonElement>("syncResumeBtn");
 const startScanBtn = el<HTMLButtonElement>("startScanBtn");
+const reviewFilteredBtn = el<HTMLButtonElement>("reviewFilteredBtn");
 const resumeFileInput = el<HTMLInputElement>("resumeFileInput");
 const startHint = el<HTMLParagraphElement>("startHint");
 const scanCard = el<HTMLElement>("scanCard");
@@ -56,6 +57,8 @@ const scanJob = el<HTMLDivElement>("scanJob");
 const statProcessed = el<HTMLSpanElement>("statProcessed");
 const statSkipped = el<HTMLSpanElement>("statSkipped");
 const statMatched = el<HTMLSpanElement>("statMatched");
+const statTotalTokens = el<HTMLSpanElement>("statTotalTokens");
+const statEstimatedCost = el<HTMLSpanElement>("statEstimatedCost");
 const stopScanBtn = el<HTMLButtonElement>("stopScanBtn");
 const apiBaseUrlInput = el<HTMLInputElement>("apiBaseUrlInput");
 const pagesPerGroupInput = el<HTMLInputElement>("pagesPerGroupInput");
@@ -260,14 +263,29 @@ function updateActionButtons(): void {
   startHint.textContent = hint;
 }
 
+/** 累计 TOKEN 以 k 为最小单位展示，例如 1980 → 2.0k */
+function formatTokensK(totalTokens: number): string {
+  const safe = Number.isFinite(totalTokens) && totalTokens > 0 ? totalTokens : 0;
+  if (safe <= 0) return "0k";
+  const k = safe / 1000;
+  return `${k >= 100 ? k.toFixed(0) : k.toFixed(1)}k`;
+}
+
+function formatEstimatedCost(cost: number): string {
+  const safe = Number.isFinite(cost) && cost > 0 ? cost : 0;
+  return `¥${safe.toFixed(4)}`;
+}
+
 function updateScanUI(): void {
   if (!scanState || scanState.status === "idle") {
     scanCard.classList.add("hidden");
+    supportedView.classList.remove("scan-mode");
     updateActionButtons();
     return;
   }
 
   scanCard.classList.remove("hidden");
+  supportedView.classList.add("scan-mode");
   scanStatusChip.classList.remove("ok", "warn", "error", "info");
 
   switch (scanState.status) {
@@ -309,6 +327,8 @@ function updateScanUI(): void {
   statProcessed.textContent = String(scanState.processedCount);
   statSkipped.textContent = String(scanState.skippedCount);
   statMatched.textContent = String(scanState.matchedCount);
+  statTotalTokens.textContent = formatTokensK(scanState.totalTokens ?? 0);
+  statEstimatedCost.textContent = formatEstimatedCost(scanState.estimatedCost ?? 0);
 
   const active = isScanActive(scanState);
   stopScanBtn.classList.toggle("hidden", !active);
@@ -694,6 +714,14 @@ function bindEvents(): void {
 
   stopScanBtn.addEventListener("click", () => {
     void handleStopScan();
+  });
+
+  reviewFilteredBtn.addEventListener("click", () => {
+    chrome.tabs
+      .create({ url: chrome.runtime.getURL("review.html") })
+      .catch((err: unknown) => {
+        showError(`打开复核页面失败：${errorMessage(err)}`);
+      });
   });
 
   saveSettingsBtn.addEventListener("click", () => {

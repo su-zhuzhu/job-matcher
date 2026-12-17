@@ -4,6 +4,9 @@ import type {
   ScanState,
 } from "./types";
 
+/** 提示音类型：alert=高匹配提醒（sound1.mp3），complete=任务完成/出错提醒（xm4221.mp3） */
+export type SirenSound = "alert" | "complete";
+
 /* ---------------- 发往 background 的请求 ---------------- */
 
 export type BackgroundRequest =
@@ -23,8 +26,10 @@ export type BackgroundRequest =
       feedback: FeedbackRequest;
     }
   | { type: "API_GENERATE_GREETING"; evaluationId: string }
+  | { type: "API_GET_FILTERED_EVALUATIONS" }
+  | { type: "API_MARK_EVALUATION_REVIEWED"; evaluationId: string }
   | { type: "API_STOP_SCAN"; sessionId: string; reason?: string }
-  | { type: "SIREN_START"; maxDurationMs?: number }
+  | { type: "SIREN_START"; maxDurationMs?: number; sound?: SirenSound }
   | { type: "SIREN_STOP" };
 
 export type BackgroundResponse<T = unknown> =
@@ -53,7 +58,12 @@ export type ContentResponse =
 
 /** background -> offscreen */
 export type OffscreenRequest =
-  | { target: "offscreen"; type: "SIREN_PLAY"; maxDurationMs?: number }
+  | {
+      target: "offscreen";
+      type: "SIREN_PLAY";
+      maxDurationMs?: number;
+      sound?: SirenSound;
+    }
   | { target: "offscreen"; type: "SIREN_STOP" };
 
 export async function bgRequest<T>(

@@ -9,6 +9,7 @@ import { MatchingModule } from "./matching/matching.module";
 import { PreferenceModule } from "./preference/preference.module";
 import { PrismaModule } from "./prisma/prisma.module";
 import { ResumeModule } from "./resume/resume.module";
+import { ReviewModule } from "./review/review.module";
 import { ScanModule } from "./scan/scan.module";
 
 @Module({
@@ -25,6 +26,7 @@ import { ScanModule } from "./scan/scan.module";
     MatchingModule,
     ScanModule,
     FeedbackModule,
+    ReviewModule,
   ],
   controllers: [HealthController],
 })

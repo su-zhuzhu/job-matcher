@@ -111,6 +111,8 @@ model MatchEvaluation {
   greetingModel        String?
   greetingPromptVersion String?
   greetingCreatedAt    DateTime?
+  // 复核页点击“下一个”跳过该记录的时间；非空表示已复核，不再出现在待复核列表
+  reviewedAt           DateTime?
   createdAt            DateTime        @default(now())
   feedback             MatchFeedback?
 
